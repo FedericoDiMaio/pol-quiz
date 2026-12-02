@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1b33">
+<meta name="color-scheme" content="light">
+<title>Pol, l'agente detective</title>
+<style>
+  :root{
+    --ink:#1c1b33;
+    --paper:#f4f8fc;
+    --tone:#cfe4f3;
+    --cyan:#22b8cf;
+    --pink:#ff5a7a;
+    --yellow:#ffd43b;
+    --green:#1fa971;
+    --muted:#5a6079;
+    --display:Impact,"Arial Black","Helvetica Neue",sans-serif;
+    --text:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;min-height:100vh;color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.45;
+    background:
+      radial-gradient(circle, rgba(43,127,255,.14) 1.3px, transparent 1.7px) 0 0/11px 11px,
+      var(--paper);
+  }
+  .app{max-width:480px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-inset-bottom))}
+  h1,h2{margin:0;line-height:1.15}
+  p{margin:0}
+
+  /* testata con il progresso dei round */
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .prog{display:flex;gap:6px}
+  .sq{width:26px;height:26px;border:3px solid var(--ink);border-radius:6px;background:#fff}
+  .sq.now{background:var(--yellow)}
+  .sq.ok{background:var(--cyan)}
+  .sq.ko{background:var(--pink)}
+  .score{font:900 24px/1 var(--display);background:var(--ink);color:#fff;border-radius:10px;padding:6px 12px}
+  .score small{font-size:15px;opacity:.7}
+
+  /* vignetta */
+  .panel{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:18px}
+  .stack{display:grid;gap:16px}
+
+  .who{display:flex;align-items:center;gap:12px}
+  .who svg{flex:none}
+  .bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 14px;flex:1}
+  .bubble::before{content:"";position:absolute;left:-11px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:11px solid var(--ink);border-left:0}
+  .bubble::after{content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-right:8px solid #fff;border-left:0}
+  .bubble span{display:block;font-size:14px;color:var(--muted)}
+  .bubble strong{font-size:19px;line-height:1.2}
+
+  .q{font-size:20px;font-weight:700;line-height:1.35}
+  .nota{margin-top:12px;padding:10px 12px;border:2px dashed var(--ink);border-radius:10px;background:var(--paper);font-size:15px}
+
+  .opts{display:grid;gap:10px;margin-top:16px}
+  .opt{
+    display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;text-align:left;width:100%;
+    min-height:58px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer;
+    background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .opt .let{display:grid;place-items:center;width:34px;height:34px;border:3px solid var(--ink);border-radius:8px;background:var(--paper);font:900 18px/1 var(--display)}
+  .opt[aria-checked="true"]{background:var(--yellow);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .opt[aria-checked="true"] .let{background:#fff}
+
+  .cta{
+    display:block;width:100%;margin-top:4px;padding:15px 18px;font:900 19px/1.1 var(--display);letter-spacing:.02em;
+    color:var(--ink);background:var(--pink);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;
+  }
+  .cta:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+  .cta:disabled{background:#d9deea;color:#6a7087;box-shadow:none;cursor:not-allowed;border-color:#9aa1b8}
+  button:focus-visible,input:focus-visible{outline:4px solid var(--cyan);outline-offset:3px}
+
+  .hero{text-align:center;display:grid;justify-items:center;gap:14px}
+  .hero h1{font-size:28px}
+  .hero p{max-width:34ch}
+  .fine{font-size:14px;color:var(--muted)}
+
+  .lock{display:grid;gap:12px;justify-items:center;text-align:center}
+  .lock h2{font-size:24px}
+  .field{width:100%;text-align:left}
+  .field label{display:block;font-weight:700;margin-bottom:6px}
+  .field input{width:100%;font:inherit;font-size:18px;padding:12px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+  .err{min-height:1.4em;color:#b0213f;font-weight:700;font-size:15px}
+
+  /* la rivelazione: l'unico momento rumoroso della pagina */
+  .burst{position:relative;overflow:hidden;text-align:center;padding:20px 8px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:5px 5px 0 var(--ink)}
+  .burst::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(28,27,51,.15) 0 4deg, transparent 4deg 11deg)}
+  .burst>*{position:relative}
+  .sfx{display:inline-block;font:900 clamp(40px,14vw,68px)/1 var(--display);font-style:italic;transform:rotate(-4deg);
+    color:var(--yellow);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink);animation:pop .35s cubic-bezier(.2,1.6,.4,1) both}
+  .sfx.ko{color:var(--pink)}
+  .sfx.big{font-size:clamp(38px,13vw,60px)}
+  @keyframes pop{from{transform:rotate(-4deg) scale(.5);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
+  .verdict{margin-top:6px;font-weight:700;background:#fff;display:inline-block;padding:3px 10px;border:2px solid var(--ink);border-radius:8px}
+
+  .res{display:grid;gap:8px;margin-top:6px}
+  .row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 10px;border:3px solid #b9bfd2;border-radius:10px;font-size:15px;color:var(--muted);background:#fff}
+  .row .let{display:grid;place-items:center;width:30px;height:30px;border:2px solid currentColor;border-radius:7px;font:900 16px/1 var(--display)}
+  .row.right{border-color:var(--green);color:var(--ink);background:#e9f8f1}
+  .row.wrong{border-color:var(--pink);color:var(--ink);background:#ffecf0}
+  .row b{font-size:18px}
+  .why h2{font-size:19px;margin-bottom:6px}
+
+  .recap{display:flex;justify-content:center;gap:8px;margin:12px 0}
+  .recap .sq{display:grid;place-items:center;width:38px;height:38px;font:900 18px/1 var(--display)}
+  .tier{margin-top:8px}
+  .closing{margin-top:12px}
+
+  .link{margin:14px auto 0;display:block;background:none;border:0;font:inherit;font-size:15px;color:var(--muted);text-decoration:underline;cursor:pointer;padding:8px}
+
+  @media (prefers-reduced-motion: reduce){
+    .sfx{animation:none}
+    .opt,.cta{transition:none}
+  }
+</style>
+</head>
+<body>
+<main class="app" id="app" aria-live="polite"></main>
+<noscript><p style="padding:20px">Per usare il quiz serve JavaScript attivo nel browser.</p></noscript>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============ CONFIGURAZIONE DEL PRESENTATORE ============
+     Dopo ogni round, chi conduce dice a voce la parola segreta del round:
+     i ragazzi la scrivono e scoprono la risposta. Così nessuno corre avanti.
+     Per togliere il blocco: lascia la lista vuota (PAROLE = []) oppure
+     apri la pagina con ?libero nell'indirizzo.
+  ============================================================ */
+  var PAROLE = ['luna', 'tigre', 'ponte', 'vento', 'stella'];
+
+  var ROUNDS = [
+    {
+      titolo: 'Cosa serve davvero',
+      domanda: 'Un cliente scrive: «Stanotte mi hanno rubato l\'auto dal garage». Quali due informazioni deve controllare per prime l\'agente?',
+      nota: '',
+      opzioni: [
+        'Massimale RC e premio annuo',
+        'Franchigia kasko e scadenza',
+        'Targa e assistenza stradale',
+        'Periodo di validità e garanzia furto, con il relativo scoperto'
+      ],
+      giusta: 3,
+      spiegazione: 'Prima si verifica che la polizza fosse attiva quella notte e che copra il furto. Il massimale RC copre i danni causati agli altri, e la kasko è un\'altra garanzia. Sapere quale parte del documento conta è già cultura assicurativa.'
+    },
+    {
+      titolo: 'Il prompt fa la differenza',
+      domanda: 'Quattro istruzioni diverse, stessa polizza. Quale dà il risultato più affidabile?',
+      nota: '',
+      opzioni: [
+        '«Estrai massimale, scadenza e garanzie in JSON»',
+        '«Sei un esperto assicurativo. Estrai i dati principali in JSON»',
+        '«Estrai in JSON: massimale, date di validità e, per ogni garanzia, scoperto e franchigia. Se un dato non c\'è, scrivi null»',
+        '«Estrai tutte le informazioni della polizza in modo dettagliato e completo, in JSON»'
+      ],
+      giusta: 2,
+      spiegazione: 'La C dice cosa estrarre, in che forma e cosa fare quando un dato manca. Le altre lasciano all\'agente troppa libertà: può dimenticare scoperti e franchigie, scegliere campi a caso o scrivere troppo.'
+    },
+    {
+      titolo: 'Il conto che non torna',
+      domanda: 'L\'agente estrae solo «furto/incendio: 10%». Un incendio provoca danni per € 1.500. Quanto resta davvero a carico del cliente?',
+      nota: 'Dalla polizza: furto e incendio, scoperto 10% con minimo € 250.',
+      opzioni: ['€ 250', '€ 150', '€ 500', '€ 1.350'],
+      giusta: 0,
+      spiegazione: 'Il 10% di 1.500 fa 150, ma sotto il minimo vale il minimo: 250 €. Il 150 è la risposta di chi guarda solo la percentuale, il 500 è la franchigia della collisione e 1.350 è quanto pagherebbe la compagnia con il solo 10%. Un dato mezzo giusto può essere peggio di uno mancante.'
+    },
+    {
+      titolo: 'Il dato che non c\'è',
+      domanda: 'Chiediamo la franchigia sui cristalli, ma la polizza non ne parla. Cosa deve rispondere l\'agente?',
+      nota: '',
+      opzioni: [
+        '«€ 500, come la kasko»',
+        '«Non specificata: la polizza non menziona la garanzia cristalli»',
+        '«Non coperto»',
+        '«€ 0, nessuna franchigia»'
+      ],
+      giusta: 1,
+      spiegazione: 'Se una cosa non è scritta, non si sa: non è né coperta né esclusa. L\'agente deve dire solo ciò che il documento afferma. Inventare un numero plausibile è l\'errore più pericoloso, perché sembra una risposta vera.'
+    },
+    {
+      titolo: 'Il 97%',
+      domanda: 'Un agente classifica correttamente il 97% di 1.000 documenti. Cosa significa per chi lo usa?',
+      nota: '',
+      opzioni: [
+        'Non servono più controlli umani',
+        'Bisogna riaddestrarlo finché non arriva al 100%',
+        'Il 3% di errore è sempre accettabile',
+        'Ci sono circa 30 errori: bisogna decidere dove mettere i controlli, partendo dai casi più delicati'
+      ],
+      giusta: 3,
+      spiegazione: '3% di 1.000 fa circa 30 documenti sbagliati. Una percentuale alta non basta: conta cosa succede sul resto. Per questo nascono mestieri nuovi: chi decide dove e come controllare l\'AI.'
+    }
+  ];
+
+  var TIER = [
+    {max: 1, nome: 'Apprendista', frase: 'Hai appena iniziato a leggere come legge un agente. Il prossimo giro andrà meglio.'},
+    {max: 3, nome: 'Detective dei documenti', frase: 'Sai dove guardare e cosa chiedere. Ti manca poco per diventare un maestro.'},
+    {max: 5, nome: 'Maestro/a degli agenti', frase: 'Hai capito come si istruisce un\'AI e dove serve ancora una persona.'}
+  ];
+
+  var LETTERE = ['A', 'B', 'C', 'D'];
+  var KEY = 'pol-quiz-v1';
+  var LIBERO = PAROLE.length === 0 || /[?&]libero\b/.test(location.search);
+
+  var app = document.getElementById('app');
+  var S = load() || {screen: 'start', i: 0, ans: [], rev: 0};
+  var picked = null;
+
+  /* ---------- salvataggio leggero (solo per sopravvivere a un ricaricamento) ---------- */
+  function load(){
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s.i === 'number' && s.ans instanceof Array) return s;
+    } catch (e) {}
+    return null;
+  }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function reset(){ S = {screen: 'start', i: 0, ans: [], rev: 0}; picked = null; save(); }
+
+  function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function norm(t){ return String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+  function score(){
+    var n = 0;
+    for (var k = 0; k < S.rev; k++) if (S.ans[k] === ROUNDS[k].giusta) n++;
+    return n;
+  }
+
+  /* ---------- la mascotte: Pol, una polizza detective (personaggio originale) ---------- */
+  function pol(mood, size){
+    var eyes, mouth, extra = '';
+    if (mood === 'happy') {
+      eyes = '<path d="M37 66 Q44 57 51 66" fill="none" stroke="#1c1b33" stroke-width="4" stroke-linecap="round"/>' +
+             '<path d="M65 66 Q72 57 79 66" fill="none" stroke="#1c1b33" stroke-width="4" stroke-linecap="round"/>';
+      mouth = '<path d="M49 78 Q58 94 67 78 Z" fill="#1c1b33" stroke="#1c1b33" stroke-width="3" stroke-linejoin="round"/>';
+    } else if (mood === 'oops') {
+      eyes = '<circle cx="44" cy="65" r="7" fill="#fff" stroke="#1c1b33" stroke-width="3"/><circle cx="72" cy="65" r="7" fill="#fff" stroke="#1c1b33" stroke-width="3"/>' +
+             '<circle cx="45" cy="66" r="2.6" fill="#1c1b33"/><circle cx="71" cy="66" r="2.6" fill="#1c1b33"/>';
+      mouth = '<path d="M50 86 Q58 77 66 86" fill="none" stroke="#1c1b33" stroke-width="4" stroke-linecap="round"/>';
+      extra = '<path d="M92 36 q6 9 0 13 q-6 -4 0 -13z" fill="#22b8cf" stroke="#1c1b33" stroke-width="2.5" stroke-linejoin="round"/>';
+    } else {
+      var dir = mood === 'think' ? 2 : 0;
+      eyes = '<circle cx="44" cy="65" r="7" fill="#fff" stroke="#1c1b33" stroke-width="3"/><circle cx="72" cy="65" r="7" fill="#fff" stroke="#1c1b33" stroke-width="3"/>' +
+             '<circle cx="' + (45 + dir) + '" cy="65" r="3.6" fill="#1c1b33"/><circle cx="' + (73 + dir) + '" cy="65" r="3.6" fill="#1c1b33"/>' +
+             '<circle cx="' + (46 + dir) + '" cy="63.5" r="1.3" fill="#fff"/><circle cx="' + (74 + dir) + '" cy="63.5" r="1.3" fill="#fff"/>';
+      mouth = mood === 'think'
+        ? '<path d="M52 82 H64" fill="none" stroke="#1c1b33" stroke-width="4" stroke-linecap="round"/>'
+        : '<path d="M50 80 Q58 89 66 80" fill="none" stroke="#1c1b33" stroke-width="4" stroke-linecap="round"/>';
+    }
+    return '<svg role="img" aria-label="Pol, la polizza detective" width="' + size + '" height="' + Math.round(size * 1.15) + '" viewBox="0 -8 130 150">' +
+      '<path d="M22 14 H80 L102 36 V118 a8 8 0 0 1 -8 8 H22 a8 8 0 0 1 -8 -8 V22 a8 8 0 0 1 8 -8 Z" fill="#fff" stroke="#1c1b33" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M80 14 V30 a6 6 0 0 0 6 6 H102" fill="#cfe4f3" stroke="#1c1b33" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M26 108 H64 M26 116 H48" stroke="#9aa1b8" stroke-width="3" stroke-linecap="round"/>' +
+      '<ellipse cx="34" cy="78" rx="6" ry="4" fill="#ff5a7a" opacity=".55"/><ellipse cx="82" cy="78" rx="6" ry="4" fill="#ff5a7a" opacity=".55"/>' +
+      eyes + mouth +
+      '<path d="M24 22 Q26 2 58 2 Q90 2 92 22 Z" fill="#ff5a7a" stroke="#1c1b33" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M18 22 H98" stroke="#1c1b33" stroke-width="6" stroke-linecap="round"/>' +
+      '<circle cx="58" cy="2" r="3.5" fill="#1c1b33"/>' +
+      '<path d="M100 112 L120 134" stroke="#1c1b33" stroke-width="7" stroke-linecap="round"/>' +
+      '<circle cx="94" cy="106" r="16" fill="#22b8cf" fill-opacity=".3" stroke="#1c1b33" stroke-width="4"/>' +
+      '<path d="M86 100 Q89 95 95 94" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
+      extra + '</svg>';
+  }
+
+  /* ---------- schermate ---------- */
+  function header(){
+    var sq = ROUNDS.map(function(r, k){
+      var c = 'sq';
+      if (k < S.rev) c += S.ans[k] === r.giusta ? ' ok' : ' ko';
+      else if (k === S.i && S.screen !== 'final') c += ' now';
+      return '<span class="' + c + '"></span>';
+    }).join('');
+    return '<header class="bar"><div class="prog" role="img" aria-label="Round ' + Math.min(S.i + 1, ROUNDS.length) + ' di ' + ROUNDS.length + '">' + sq +
+           '</div><div class="score" aria-label="Punteggio ' + score() + ' su ' + ROUNDS.length + '">' + score() + '<small>/' + ROUNDS.length + '</small></div></header>';
+  }
+
+  function startScreen(){
+    return '<section class="panel hero">' + pol('hi', 140) +
+      '<h1>Insegniamo a un\'AI a leggere una polizza</h1>' +
+      '<p>Cinque round. Scegli la risposta dal telefono, poi guarda lo schermo per scoprire cosa fa davvero l\'AI.</p>' +
+      '<button class="cta" data-act="start">Inizia</button>' +
+      '<p class="fine">Niente account e niente nome: il punteggio resta sul tuo telefono.</p></section>';
+  }
+
+  function questionScreen(){
+    var r = ROUNDS[S.i];
+    var opts = r.opzioni.map(function(t, k){
+      return '<button class="opt" role="radio" aria-checked="false" data-act="pick" data-k="' + k + '"><span class="let">' + LETTERE[k] + '</span><span>' + esc(t) + '</span></button>';
+    }).join('');
+    return header() +
+      '<div class="stack">' +
+      '<div class="who">' + pol('think', 70) + '<div class="bubble"><span>Round ' + (S.i + 1) + ' di ' + ROUNDS.length + '</span><strong>' + esc(r.titolo) + '</strong></div></div>' +
+      '<section class="panel"><p class="q">' + esc(r.domanda) + '</p>' +
+      (r.nota ? '<p class="nota">' + esc(r.nota) + '</p>' : '') +
+      '<div class="opts" role="radiogroup" aria-label="Risposte">' + opts + '</div></section>' +
+      '<button class="cta" data-act="lock" disabled>Blocca la risposta</button></div>';
+  }
+
+  function lockedScreen(){
+    var campo = LIBERO ? '' :
+      '<div class="field"><label for="parola">Parola segreta</label>' +
+      '<input id="parola" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="La dice chi conduce">' +
+      '<p class="err" id="err" role="alert"></p></div>';
+    return header() +
+      '<section class="panel lock">' + pol('think', 110) +
+      '<h2>Risposta bloccata</h2>' +
+      '<p>Guarda lo schermo: stiamo provando l\'AI sulla polizza.' + (LIBERO ? '' : ' Quando chi conduce dice la parola segreta, scopri se hai indovinato.') + '</p>' +
+      campo +
+      '<button class="cta" data-act="reveal">Svela la risposta</button></section>';
+  }
+
+  function revealScreen(){
+    var r = ROUNDS[S.i], mine = S.ans[S.i], ok = mine === r.giusta;
+    var rows = r.opzioni.map(function(t, k){
+      var cls = 'row', mark = '';
+      if (k === r.giusta) { cls += ' right'; mark = '<b aria-label="risposta giusta">✓</b>'; }
+      else if (k === mine) { cls += ' wrong'; mark = '<b aria-label="la tua risposta">✗</b>'; }
+      return '<div class="' + cls + '"><span class="let">' + LETTERE[k] + '</span><span>' + esc(t) + '</span>' + mark + '</div>';
+    }).join('');
+    var ultimo = S.i === ROUNDS.length - 1;
+    return header() +
+      '<div class="stack">' +
+      '<section class="burst"><span class="sfx ' + (ok ? '' : 'ko') + '">' + (ok ? 'CENTRO!' : 'OPS!') + '</span><br>' +
+      pol(ok ? 'happy' : 'oops', 96) + '<br>' +
+      '<span class="verdict">' + (ok ? 'Risposta giusta: ' + LETTERE[r.giusta] : 'Hai scelto ' + LETTERE[mine] + ', la giusta era ' + LETTERE[r.giusta]) + '</span></section>' +
+      '<section class="panel"><div class="res">' + rows + '</div></section>' +
+      '<section class="panel why"><h2>Perché</h2><p>' + esc(r.spiegazione) + '</p></section>' +
+      '<button class="cta" data-act="next">' + (ultimo ? 'Vedi il risultato' : 'Round ' + (S.i + 2)) + '</button></div>';
+  }
+
+  function finalScreen(){
+    var n = score();
+    var t = TIER.filter(function(x){ return n <= x.max; })[0];
+    var recap = ROUNDS.map(function(r, k){
+      var ok = S.ans[k] === r.giusta;
+      return '<span class="sq ' + (ok ? 'ok' : 'ko') + '" aria-label="Round ' + (k + 1) + (ok ? ' giusto' : ' sbagliato') + '">' + (ok ? '✓' : '✗') + '</span>';
+    }).join('');
+    return header() +
+      '<div class="stack">' +
+      '<section class="burst"><span class="sfx big">' + n + ' su ' + ROUNDS.length + '</span><br>' +
+      pol(n >= 3 ? 'happy' : 'hi', 110) + '<h2 class="tier">' + esc(t.nome) + '</h2></section>' +
+      '<section class="panel"><div class="recap">' + recap + '</div><p>' + esc(t.frase) + '</p>' +
+      '<p class="closing"><b>Cosa porti a casa:</b> un\'AI legge in un attimo, ma sbaglia. Servono persone che sappiano chiederle le cose giuste e controllarla. Sono mestieri nuovi, e li inventerete voi.</p></section>' +
+      '<button class="cta" data-act="restart">Rigioca</button></div>';
+  }
+
+  function render(){
+    var html = S.screen === 'start' ? startScreen()
+             : S.screen === 'q' ? questionScreen()
+             : S.screen === 'locked' ? lockedScreen()
+             : S.screen === 'reveal' ? revealScreen()
+             : finalScreen();
+    app.innerHTML = html;
+    window.scrollTo(0, 0);
+    if (S.screen === 'locked') { var inp = document.getElementById('parola'); if (inp) inp.focus({preventScroll: true}); }
+  }
+
+  /* ---------- azioni ---------- */
+  function tryReveal(){
+    if (!LIBERO) {
+      var inp = document.getElementById('parola');
+      var ok = inp && norm(inp.value) === norm(PAROLE[S.i] || '');
+      if (!ok) {
+        var err = document.getElementById('err');
+        if (err) err.textContent = 'Non è la parola giusta. Ascolta chi conduce e riprova.';
+        if (inp) inp.focus();
+        return;
+      }
+    }
+    S.rev = Math.max(S.rev, S.i + 1);
+    S.screen = 'reveal';
+    save(); render();
+  }
+
+  app.addEventListener('click', function(e){
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+
+    if (act === 'start') { S.screen = 'q'; picked = null; save(); render(); }
+    else if (act === 'pick') {
+      picked = parseInt(el.getAttribute('data-k'), 10);
+      Array.prototype.forEach.call(app.querySelectorAll('.opt'), function(b){
+        b.setAttribute('aria-checked', String(b === el));
+      });
+      var cta = app.querySelector('[data-act="lock"]');
+      if (cta) cta.disabled = false;
+    }
+    else if (act === 'lock') {
+      if (picked === null) return;
+      S.ans[S.i] = picked; S.screen = 'locked'; save(); render();
+    }
+    else if (act === 'reveal') { tryReveal(); }
+    else if (act === 'next') {
+      picked = null;
+      if (S.i < ROUNDS.length - 1) { S.i++; S.screen = 'q'; }
+      else { S.screen = 'final'; }
+      save(); render();
+    }
+    else if (act === 'restart') { reset(); render(); }
+  });
+
+  app.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target && e.target.id === 'parola') { e.preventDefault(); tryReveal(); }
+  });
+
+  /* una pagina ricaricata a metà round torna alla domanda, non a una risposta non bloccata */
+  if (S.screen === 'q') picked = null;
+  render();
+})();
+</script>
+</body>
+</html>
