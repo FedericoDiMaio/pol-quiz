@@ -160,15 +160,15 @@
         '«Estrai tutte le informazioni della polizza in modo dettagliato e completo, in JSON»'
       ],
       giusta: 2,
-      spiegazione: 'Tutte e quattro leggono bene la polizza, e la D è la più completa. Ma un programma ha bisogno degli stessi dati, nello stesso posto, ogni volta. La C chiede solo ciò che serve e dice cosa fare se un dato manca: il risultato è corto e prevedibile. La A lascia libertà: ripetendola, una volta mancavano scoperti e franchigie e i nomi dei campi cambiavano. La B aggiunge dati che nessuno ha chiesto. Nella D l\'informazione utile si perde in mezzo a tutto il resto.'
+      spiegazione: 'Tutte e quattro leggono bene la polizza, ma la C è l\'unica che chiede solo ciò che serve, separa scoperto e franchigia e scrive null quando un dato manca. Ripetute, però, tutte cambiano forma, anche la C: per questo nel lavoro vero si aggiunge uno schema fisso, e allora il risultato è identico ogni volta. La A, ripetuta, ha perso scoperti e franchigie. La B aggiunge dati non chiesti, in inglese. Nella D l\'informazione utile si perde in mezzo a tutto il resto.'
     },
     {
       titolo: 'Il conto che non torna',
-      domanda: 'Un agente estrae solo «furto/incendio: 10%» e dimentica il minimo. Un incendio provoca danni per € 1.500. Quanto resta davvero a carico del cliente?',
+      domanda: 'Un agente configurato per rispondere in fretta estrae solo «furto/incendio: 10%» e dimentica il minimo. Un incendio provoca danni per € 1.500. Quanto resta davvero a carico del cliente?',
       nota: 'Dalla polizza: furto e incendio, scoperto 10% con minimo € 250.',
       opzioni: ['€ 250', '€ 150', '€ 500', '€ 1.350'],
       giusta: 0,
-      spiegazione: 'Il 10% di 1.500 fa 150, ma sotto il minimo vale il minimo: 250 €. Il 150 è la risposta di chi guarda solo la percentuale, il 500 è la franchigia della collisione e 1.350 è quanto pagherebbe la compagnia con il solo 10%. Un dato mezzo giusto può essere peggio di uno mancante: per questo l\'istruzione precisa obbliga l\'agente a riportare anche il minimo, e il conto lo fa il codice.'
+      spiegazione: 'Il 10% di 1.500 fa 150, ma sotto il minimo vale il minimo: 250 €. Il 150 è la risposta di chi guarda solo la percentuale, il 500 è la franchigia della collisione e 1.350 è quanto pagherebbe la compagnia con il solo 10%. Un dato mezzo giusto può essere peggio di uno mancante: l\'agente frettoloso ha perso il minimo perché le sue istruzioni nascoste gli dicevano di non dare condizioni. Quello configurato bene è obbligato a riportarlo, e il conto lo fa il codice.'
     },
     {
       titolo: 'Il dato che non c\'è',
@@ -181,7 +181,7 @@
         '«€ 0, nessuna franchigia»'
       ],
       giusta: 1,
-      spiegazione: 'Se una cosa non è scritta, non si sa: non è né coperta né esclusa. Inventare un numero plausibile è l\'errore più pericoloso, perché sembra una risposta vera. Qui Gemini non ha inventato nulla, ma con l\'istruzione precisa risponde sempre con la stessa parola, NON SPECIFICATA, che un programma riconosce da solo.'
+      spiegazione: 'Se una cosa non è scritta, non si sa: non è né coperta né esclusa. L\'agente frettoloso, istruito a dare sempre un importo, ha inventato una franchigia: è l\'errore più pericoloso, perché sembra una risposta vera. Quello configurato bene risponde NON SPECIFICATA, una parola che un programma riconosce da solo.'
     },
     {
       titolo: 'Il 97%',
